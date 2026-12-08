@@ -41,7 +41,8 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  checks: read
+  checks: write
+  actions: read
 
 jobs:
   patchgate:
@@ -52,6 +53,12 @@ jobs:
           fail-on: never
           create-check-run: true
 ```
+
+Do not check out or execute pull-request code in this privileged workflow.
+The default `github.token` cannot read native branch-protection and Rulesets
+administration data; incomplete snapshots fail closed. A complete native-control
+snapshot requires an appropriately scoped token with `administration: read`.
+See the [Action usage guide](docs/github-action-usage.md) for details.
 
 Remove the workflow after the trial, or follow the [shadow installation
 runbook](docs/pilots/g4-shadow-installation-runbook.md) before requesting any

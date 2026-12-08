@@ -59,6 +59,26 @@ if (!normalizedUsage.includes("snapshot-rejection Check Runs are included in the
   );
 }
 
+
+const readme = readFileSync(join(root, "README.md"), "utf8");
+const shadowExample = readme.match(/\x60\x60\x60yaml\r?\nname: PatchGate shadow check\r?\n([\s\S]*?)\r?\n\x60\x60\x60/)?.[1];
+if (!shadowExample) {
+  failures.push("README.md must contain the copyable shadow workflow");
+} else {
+  const permissions = shadowExample.match(/^permissions:\r?\n((?:  [^\r\n]+\r?\n)+)/m)?.[1] ?? "";
+  for (const permission of ["checks: write", "actions: read", "contents: read", "pull-requests: read"]) {
+    if (!permissions.split(/\r?\n/).includes("  " + permission)) {
+      failures.push("README shadow workflow must declare " + permission);
+    }
+  }
+  if (!/^\s+fail-on: never\s*$/m.test(shadowExample) ||
+      !/^\s+create-check-run: true\s*$/m.test(shadowExample) ||
+      !/^\s*- uses: daichunghy\/patchgate@[a-f0-9]{40}\s*$/m.test(shadowExample) ||
+      /uses:\s*actions\/checkout@/.test(shadowExample)) {
+    failures.push("README shadow workflow must pin PatchGate, remain non-blocking, create a check, and avoid checkout");
+  }
+}
+
 if (failures.length > 0) {
   process.stderr.write(`consumer documentation check failed:\\n${failures.join("\\n")}\\n`);
   process.exit(1);
