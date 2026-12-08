@@ -107,11 +107,16 @@ event. Stdout is a receipt with `final.status: ready_for_review` (exit 0).
 Add `--report /tmp/patchgate-receipt.json` (or `--output`, the alias) only if
 you want the same JSON written to a file (stdout is then empty).
 
-To inspect a blocked case without failing the process:
+To inspect blocked and incomplete-evidence scenarios, run the fixture lab:
 
 ```bash
-node dist/src/cli.js evaluate --event fixtures/evaluator/evidence/complete-zero-linked-issues.json --fail-on never
+npm run case-lab
 ```
+
+The scenario descriptors under `fixtures/evaluator/` are not standalone
+evaluation inputs. The fixture harness constructs the normalized snapshots
+and verifies the expected decisions; do not pass those descriptors directly
+to `evaluate`.
 
 ## Next steps
 
