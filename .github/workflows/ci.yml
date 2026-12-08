@@ -104,3 +104,9 @@ jobs:
 
       - name: Run the complete repository verification chain
         run: npm run verify
+      # Temporary branch-only handoff of the generated public Action bundle.
+      # Remove this step after committing the exact CI-built artifact.
+      - name: Export rebuilt public Action bundle for maintainer review
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'fix/check-run-rerun-visibility' }}
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {createHash} from "node:crypto"; const b=readFileSync("dist/action/index.js"); const s=b.toString("base64"); console.log("PG_BUNDLE_SHA256="+createHash("sha256").update(b).digest("hex")); console.log("PG_BUNDLE_LENGTH="+s.length); for(let i=0;i<s.length;i+=4096) console.log("PG_BUNDLE_CHUNK="+(i/4096)+":"+s.slice(i,i+4096));'
