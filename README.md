@@ -14,6 +14,8 @@ PatchGate is not a code-quality oracle, an AI-authorship detector, or a merge
 decision-maker. It produces a receipt that explains what passed, what is
 missing, and which human decision remains.
 
+**Tiếng Việt:** [Hướng dẫn thực hành cho maintainer và contributor](docs/first-use-vi.md).
+
 ## Why it exists
 
 Coding agents make it easy to open a pull request before the repository's
