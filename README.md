@@ -14,6 +14,8 @@ PatchGate is not a code-quality oracle, an AI-authorship detector, or a merge
 decision-maker. It produces a receipt that explains what passed, what is
 missing, and which human decision remains.
 
+**Tiếng Việt:** [Hướng dẫn thực hành cho maintainer và contributor](docs/first-use-vi.md).
+
 ## Why it exists
 
 Coding agents make it easy to open a pull request before the repository's
@@ -27,9 +29,9 @@ adapter is an explicit boundary with a documented permission model.
 
 ## Try one real pull request in five minutes
 
-Add this temporary workflow to a test repository, open or update one pull
-request, and read the non-blocking PatchGate check. It does not change merge
-eligibility.
+Add this temporary workflow on the test repository's default branch, then
+open or update one pull request and read the non-blocking PatchGate check.
+Do not configure it as a required check during the trial.
 
 ```yaml
 name: PatchGate shadow check
@@ -41,7 +43,8 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  checks: read
+  checks: write
+  actions: read
 
 jobs:
   patchgate:
@@ -51,7 +54,16 @@ jobs:
         with:
           fail-on: never
           create-check-run: true
+          github-token: ${{ github.token }}
 ```
+
+`checks: write` is required to post the Check Run; `actions: read` permits
+reading workflow evidence. The default `GITHUB_TOKEN` cannot read
+Administration, so native branch-protection and Rulesets evidence may be
+incomplete and the evaluation fails closed. This is a limitation of the
+shadow check, not a successful readiness decision. Do not check out or execute
+pull-request code in this `pull_request_target` workflow. Use a separate
+unprivileged `pull_request` workflow for contributor-code tests.
 
 Remove the workflow after the trial, or follow the [shadow installation
 runbook](docs/pilots/g4-shadow-installation-runbook.md) before requesting any
