@@ -1,7 +1,7 @@
 # Codex for Open Source evidence dossier
 
 **Status:** preparation only; not submitted and not an approval claim  
-**Date:** 2026-08-23
+**Date:** 2026-12-29
 **Project:** PatchGate
 
 ## Purpose
@@ -16,11 +16,11 @@ and the program terms linked from that application.
 
 ## Current evidence ledger
 
-| Program signal | Evidence currently available | Strength | Missing before submission |
+| Program signal | Evidence currently available (verified 2026-12-29) | Strength | Missing before submission |
 | --- | --- | --- | --- |
-| Public active open-source project | Public repository `https://github.com/daichunghy/patchgate`, Apache-2.0 `LICENSE`, community files, CI definitions, public Project #1, merged hardening PR #9 (administrator merge, not independent review), the public [`v0.1.0-beta.5` Action release](https://github.com/daichunghy/patchgate/releases/tag/v0.1.0-beta.5), and successful public `main` CI | public beta foundation | independent review and external pilot |
-| Meaningful usage or ecosystem importance | Product rationale, threat model, public Discussions, targeted ecosystem questions, 1 GitHub star and 0 forks at the live check; no verified downstream users, pilots or external maintainer endorsements | ecosystem relevance hypothesis, not usage evidence | real users/pilots, independent maintainer responses and concrete ecosystem references |
-| Active maintenance | Public Git history, current implementation, security review, deterministic verification, protected `main`, contribution issues, public Project #1, current beta release and passing required checks | public maintainer activity | merged external contributions, independent review and external pilots |
+| Public active open-source project | Public repository `https://github.com/daichunghy/patchgate`, Apache-2.0 `LICENSE`, 100% community health, CI definitions, protected `main`, public [`v0.1.0-beta.5` Action release](https://github.com/daichunghy/patchgate/releases/tag/v0.1.0-beta.5), and scoped npm [`@daichunghy/patchgate`](https://www.npmjs.com/package/@daichunghy/patchgate) (40 downloads 2026-11-28 to 2026-12-27, incl. bots/CI) | public beta foundation | independent review and external pilot |
+| Meaningful usage or ecosystem importance | Product rationale, threat model, 1 GitHub star and 0 forks on `patchgate`; plus 99 merged PRs across 36 external repos in the last 12 months (excluding own accounts and `daichunghy-ben`, live GitHub API 2026-12-29) | ecosystem relevance and cross-repo maintainer credibility, not PatchGate adoption | real users/pilots, independent maintainer responses and concrete ecosystem references |
+| Active maintenance | Public Git history, protected `main`, open PRs `#93`/`#92`/`#89` (drafts, 8/8 checks passing) and Dependabot `#84` (7/7 passing), plus sibling tools `@daichunghy/agentsmd` (MIT, 1★, 2 forks, 72 dl/30d) and `opensheet-ai` (Apache-2.0, 1★, 76 dl/30d) | public maintainer activity | merged external contributions, independent review and external pilots |
 | Maintainer role | Repository is public under `daichunghy/patchgate`; the application still requires the maintainer to state the role explicitly | partially verified | final applicant identity/role confirmation |
 | Security and quality | Local verification passes; no high-severity npm audit findings; security boundary and fail-closed tests exist; protected `main`, public PR checks, CodeQL, Security Audit and Full Verify runs are observable; current PR head passed an authorized GET-only live smoke | local/fixture plus public PR and live snapshot evidence | independent review/merge, post-merge default-branch verification and external review |
 | Codex use case | Clear fit for PR review-readiness, triage, security review and release maintenance | documented | explain concrete day-to-day workflow after publication |

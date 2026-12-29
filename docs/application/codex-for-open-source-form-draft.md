@@ -1,7 +1,7 @@
 # Codex for Open Source form draft
 
 **Status:** ready for applicant completion; not submitted and not an approval claim
-**Last reviewed:** 2026-08-23
+**Last reviewed:** 2026-12-29
 **Official form:** https://openai.com/form/codex-for-oss/
 
 This is a copy-ready draft for the current OpenAI form. The form asks for the
@@ -27,7 +27,7 @@ OpenAI Organization ID: [FILL BEFORE SUBMISSION]
 ### Why does this repository qualify? (maximum 500 characters)
 
 ```text
-PatchGate is an Apache-2.0 review-readiness gate: trusted policy, commit-bound checks, ownership and human boundaries before a PR consumes review time. Public beta Action, security model, documented shadow path. 1 GitHub star, 0 forks, no npm package (name taken), no external pilots (2026-08-23). Applying on ecosystem importance, not adoption.
+PatchGate is an Apache-2.0 PR review-readiness gate emitting deterministic, commit-bound receipts from trusted base policy. Public v0.1.0-beta.5 Action, scoped npm package (@daichunghy/patchgate, 40 downloads/30d incl. bots/CI), SECURITY.md, CodeQL, protected main. 1 star, 0 forks, no external pilots yet (2026-12-29). Applying on ecosystem importance and sustained OSS maintenance, not broad adoption.
 ```
 
 ### How will you use API credits for your project? (maximum 500 characters)
@@ -39,20 +39,20 @@ API credits would support bounded issue triage, deterministic regression-fixture
 ### Anything else we should know? (maximum 500 characters)
 
 ```text
-PatchGate addresses review burden when contributions move faster than maintainer attention. It does not detect AI authorship or replace human approval. Checkable evidence: public Apache-2.0 repo, v0.1.0-beta.5 shadow tag, CI on main, SECURITY.md. Discussions and issues are self-authored maintenance, not community adoption. No external pilots.
+I also maintain @daichunghy/agentsmd (MIT, 72 dl/30d) and opensheet-ai (Apache-2.0, 76 dl/30d), and have 99 merged PRs across 36 external repos in the last 12 months (incl. PyRIT, gojq, pyrite, neo, node-html-parser, pymdown-extensions). PatchGate does not detect AI authorship or replace human approval. No external pilots yet; all own-repo stats verified 2026-12-29.
 ```
 
 ## Evidence snapshot for the application
 
-| Signal | Verified state on 2026-08-22 | Evidence boundary |
+| Signal | Verified state on 2026-12-29 | Evidence boundary |
 | --- | --- | --- |
-| Repository visibility | `daichunghy/patchgate` is public, Apache-2.0, default branch `main` | Public foundation, not adoption |
-| Default branch | Current `main@34d998b`; hardening PR #9, follow-ups and current beta5 release merged by the maintainer (administrator decisions, recorded as such) | Merged workflow; those merges lack independent approving review |
-| Release | Current tag [`v0.1.0-beta.5`](https://github.com/daichunghy/patchgate/releases/tag/v0.1.0-beta.5) at `34d998b`; earlier beta tags are superseded | Beta for shadow evaluation; not production-declared, not externally piloted |
-| Dependency hygiene | Dependabot PRs #11/#13/#14 merged after local re-verification; #12 (TypeScript 7) deferred with documented `@vercel/ncc` blocker | Active maintenance, not a quality guarantee |
-| Community activity | Discussions #1, #2, #3, #8 and [#10](https://github.com/daichunghy/patchgate/discussions/10); community scheduler active on `main` | Self-authored maintenance activity; no external replies yet |
-| Usage signals | No verified downloads, downstream users or pilots; check live star/fork counts at submission time | Do not claim broad adoption |
-| Pilot/release | Shadow-installation no-go decision recorded in the release record; no completed external pilot | Required evidence for any `v0.1` claim remains open |
+| Repository visibility | `daichunghy/patchgate` is public, Apache-2.0, default branch `main`, 100% community health | Public foundation, not adoption |
+| Default branch | Protected `main` with six required CI checks and one approving review; open PRs `#93`/`#92`/`#89` (drafts, 8/8 passing) and Dependabot `#84` (7/7 passing) | Active maintenance; administrator merges lack independent approving review |
+| Release & package | Tag [`v0.1.0-beta.5`](https://github.com/daichunghy/patchgate/releases/tag/v0.1.0-beta.5); scoped npm [`@daichunghy/patchgate`](https://www.npmjs.com/package/@daichunghy/patchgate) (40 downloads 2026-11-28 to 2026-12-27) | Shadow-evidence pre-release; npm counters include bots/CI/mirrors, not human adoption |
+| Maintainer OSS track record | 99 merged PRs in 36 external repos in the last 12 months (excluding own accounts and `daichunghy-ben`; live GitHub API 2026-12-29) | Credible maintenance/review activity across ecosystems, not PatchGate adoption |
+| Related maintained repos | [`@daichunghy/agentsmd`](https://github.com/daichunghy/agentsmd) (MIT, 1★, 2 forks, 72 dl/30d), [`opensheet-ai`](https://github.com/daichunghy/opensheet-ai) (Apache-2.0, 1★, 76 dl/30d) | Active portfolio; npm downloads include automated traffic |
+| Usage signals | 1 GitHub star, 0 forks on `patchgate`; no verified downstream users or external pilots | Do not claim broad adoption |
+| Pilot/release | Shadow-installation no-go decision recorded in the beta.5 release record; no completed external pilot | Required evidence for any `v0.1` claim remains open |
 
 ## Five-day completion checklist
 
@@ -64,5 +64,5 @@ PatchGate addresses review burden when contributions move faster than maintainer
 - [ ] Submit manually through the official form and retain the confirmation.
 
 Selection is not guaranteed. The project should be described as a public,
-security-conscious pre-release project with a concrete ecosystem problem, not as
-widely used software.
+security-conscious pre-release project with a concrete ecosystem problem and an
+active maintainer track record, not as widely used software.
