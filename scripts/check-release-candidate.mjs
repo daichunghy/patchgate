@@ -37,7 +37,8 @@ if (pack.status !== 0) {
 } else {
   try {
     const manifest = JSON.parse(pack.stdout);
-    const files = new Set((manifest[0]?.files ?? []).map((entry) => entry.path));
+    const entry = Array.isArray(manifest) ? manifest[0] : manifest?.[packageJson.name];
+    const files = new Set((entry?.files ?? []).map((entry) => entry.path));
     for (const expected of ["package.json", "README.md", "LICENSE", "action.yml", "dist/action/index.js", "dist/src/cli.js"]) {
       if (!files.has(expected)) failures.push(`npm pack output is missing ${expected}`);
     }
