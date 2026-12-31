@@ -41,7 +41,8 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  checks: read
+  actions: read
+  checks: write
 
 jobs:
   patchgate:
@@ -52,6 +53,12 @@ jobs:
           fail-on: never
           create-check-run: true
 ```
+
+The check requires `checks: write` to publish its result and `actions: read`
+to inspect workflow evidence. Keep the workflow on the default branch; never
+check out or execute the pull-request head in this privileged workflow.
+The standard `GITHUB_TOKEN` cannot read repository Administration, so incomplete
+native-control evidence may still produce a non-evaluable result.
 
 Remove the workflow after the trial, or follow the [shadow installation
 runbook](docs/pilots/g4-shadow-installation-runbook.md) before requesting any

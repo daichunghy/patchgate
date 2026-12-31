@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const releaseDoc = readFileSync(
@@ -40,6 +41,43 @@ for (const relativePath of surfaces) {
   }
   if (currentReleaseUrl && !text.includes(currentReleaseUrl)) {
     failures.push(`${relativePath} must link the ${currentTag} release`);
+  }
+}
+
+// The copy-paste README workflow must be able to create its advertised Check
+// Run and read CI evidence. Parse the actual example, not prose or comments.
+const readme = readFileSync(join(root, "README.md"), "utf8");
+const shadowExamples = [...readme.matchAll(/^```yaml[ \t]*\r?\n([\s\S]*?)^```[ \t]*$/gm)]
+  .map((match) => match[1])
+  .filter((body) => body.includes("name: PatchGate shadow check"));
+if (shadowExamples.length !== 1) {
+  failures.push("README.md must contain one PatchGate shadow check workflow");
+} else {
+  try {
+    const workflow = parse(shadowExamples[0]);
+    const job = workflow?.jobs?.patchgate;
+    const step = job?.steps?.find((entry) =>
+      entry?.uses?.startsWith("daichunghy/patchgate@"),
+    );
+    const permissions = job?.permissions ?? workflow?.permissions;
+    if (!/^daichunghy\/patchgate@[a-f0-9]{40}$/.test(step?.uses ?? "") ||
+        job?.steps?.length !== 1 || step?.run !== undefined) {
+      failures.push("README.md shadow check must run only the SHA-pinned PatchGate Action");
+    }
+    if (step?.with?.["create-check-run"] !== true || permissions?.checks !== "write") {
+      failures.push("README.md shadow check must enable Check Runs with checks: write");
+    }
+    if (permissions?.actions !== "read") {
+      failures.push("README.md shadow check must grant actions: read for workflow evidence");
+    }
+    if (permissions?.contents !== "read" || permissions?.["pull-requests"] !== "read") {
+      failures.push("README.md shadow check must retain contents and pull-requests read permissions");
+    }
+    if (step?.with?.["fail-on"] !== "never") {
+      failures.push("README.md shadow check must remain non-blocking");
+    }
+  } catch (error) {
+    failures.push(`README.md shadow check YAML is invalid: ${error.message}`);
   }
 }
 
