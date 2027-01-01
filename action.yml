@@ -19,7 +19,7 @@ inputs:
     required: false
     default: 'patchgate-receipt.json'
   create-check-run:
-    description: 'Whether to post an idempotent GitHub Check Run with the receipt summary.'
+    description: 'Whether to attempt GitHub Check Run delivery with the receipt summary.'
     required: false
     default: 'true'
   check-name:
