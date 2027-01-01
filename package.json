@@ -31,7 +31,9 @@
     "patchgate": "dist/src/cli.js"
   },
   "files": [
-    "dist",
+    "dist/src",
+    "dist/action",
+    "dist/schemas",
     "schemas",
     "action.yml",
     "README.md",
