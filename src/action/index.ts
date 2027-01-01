@@ -359,7 +359,9 @@ interface CheckRunPayload {
 async function deliverCheckRun(params: { owner: string; name: string; headSha: string; token: string }, payload: CheckRunPayload, fetchImpl: typeof fetch = fetch): Promise<void> {
   try {
     const apiUrl = `https://api.github.com/repos/${encodeURIComponent(params.owner)}/${encodeURIComponent(params.name)}`;
-    const lookupUrl = `${apiUrl}/commits/${encodeURIComponent(params.headSha)}/check-runs?check_name=${encodeURIComponent(payload.name)}&filter=latest&per_page=100`;
+    // GitHub hides prior-attempt checks from filter=latest during a workflow rerun.
+    // The all-history view is necessary to find the previous delivery on this SHA.
+    const lookupUrl = `${apiUrl}/commits/${encodeURIComponent(params.headSha)}/check-runs?check_name=${encodeURIComponent(payload.name)}&filter=all&per_page=100`;
     const lookup = await fetchImpl(lookupUrl, {
       method: "GET",
       redirect: "error",
@@ -374,10 +376,15 @@ async function deliverCheckRun(params: { owner: string; name: string; headSha: s
       console.warn(`PatchGate Action: Notice — Could not look up an existing check-run (HTTP ${lookup.status}); no check-run write was attempted.`);
       return;
     }
-    const lookupBody = await lookup.json() as { check_runs?: CheckRunRecord[] };
-    const existing = Array.isArray(lookupBody.check_runs)
-      ? lookupBody.check_runs.filter((item) => item.id !== undefined && item.name === payload.name && item.head_sha === params.headSha).sort((left, right) => (right.id ?? 0) - (left.id ?? 0))[0]
-      : undefined;
+    const lookupBody = await lookup.json() as { total_count?: number; check_runs?: CheckRunRecord[] };
+    if (!Array.isArray(lookupBody.check_runs) ||
+        (typeof lookupBody.total_count === "number" && lookupBody.total_count > lookupBody.check_runs.length)) {
+      console.warn("PatchGate Action: Notice — Existing check-run lookup is incomplete; no check-run write was attempted.");
+      return;
+    }
+    const existing = lookupBody.check_runs
+      .filter((item) => item.id !== undefined && item.name === payload.name && item.head_sha === params.headSha)
+      .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))[0];
     const url = existing?.id === undefined ? `${apiUrl}/check-runs` : `${apiUrl}/check-runs/${existing.id}`;
     const res = await fetchImpl(url, {
       method: existing?.id === undefined ? "POST" : "PATCH",

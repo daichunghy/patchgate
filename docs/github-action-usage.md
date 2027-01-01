@@ -131,7 +131,7 @@ consumers should use the tagged Action above, not `uses: ./` after `npm ci`.
 |---|---|---|---|
 | `fail-on` | Status level causing step failure | `blocked` | `never`, `blocked`, `human_review_required`, `evidence_missing`, `policy_ambiguous` |
 | `github-token` | GitHub token for reading metadata; `checks: write` is also required when `create-check-run: true` | `${{ github.token }}` | String |
-| `create-check-run` | Post idempotent GitHub Check Run | `true` | `true`, `false` |
+| `create-check-run` | Attempt GitHub Check Run delivery | `true` | `true`, `false` |
 | `check-name` | Title of the GitHub Check Run | `PatchGate Review Gate` | String |
 | `report-path` | Output path for `ContributionReceipt` | `patchgate-receipt.json` | Path string |
 
@@ -160,6 +160,27 @@ its API `head_sha`, and the summary displays the full `testedSha` and `headSha`.
 Keep `check-name` stable. Do not append a SHA to it: the required-check identity
 is a repository configuration key, while the commit binding belongs in the
 Check Run `head_sha` and output.
+
+### Same-head rerun delivery limitation
+
+Check Run delivery is best-effort, not an end-to-end singleton guarantee.
+The maintainer-owned [rerun investigation (#91)](https://github.com/daichunghy/patchgate/issues/91)
+showed that GitHub's `filter=latest` view hid an earlier attempt. The
+all-history lookup in this candidate updated the existing check, but the
+[second attempt](https://github.com/daichunghy/patchgate-beta-smoke/actions/runs/48005314014/attempts/2)
+still had two neutral results after completion: the in-job probe at
+06:49:22 UTC observed only check 147270087960, while check 147270307702
+was recorded at 06:49:26 UTC and appears in the run's job listing.
+The Action logged a successful update, not a create; the later duplicate's
+origin remains unconfirmed. This is maintainer-owned smoke evidence, not
+independent consumer validation.
+
+For shadow evaluation, do not mark the PatchGate check as required while
+this limitation remains unresolved. If duplicate check delivery would be
+disruptive, set `create-check-run: false` and inspect the Action's
+`status`, `summary-markdown`, and receipt outputs instead. This disables
+PatchGate's own Check Run writes; it does not remove earlier results or
+change repository protection. Keep `fail-on: never` for shadow mode.
 
 QAOnFire currently describes its GitHub App as posting a QA report as a pull-
 request comment. PatchGate treats that comment as context, not verified check
