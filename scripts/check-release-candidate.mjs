@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
+import { validatePackManifest } from "./release-pack-manifest.mjs";
 
 const root = process.cwd();
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
@@ -33,16 +34,11 @@ for (const relativePath of ["LICENSE", "README.md", "action.yml", "dist/action/i
 }
 const pack = spawnSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd: root, encoding: "utf8" });
 if (pack.status !== 0) {
-  failures.push(`npm pack --dry-run failed: ${pack.stderr.trim()}`);
+  failures.push(`npm pack --dry-run failed: ${pack.error?.message ?? (pack.stderr ?? "").trim()}`);
 } else {
   try {
     const manifest = JSON.parse(pack.stdout);
-    const entry = Array.isArray(manifest) ? manifest[0] : manifest?.[packageJson.name];
-    const files = new Set((entry?.files ?? []).map((entry) => entry.path));
-    for (const expected of ["package.json", "README.md", "LICENSE", "action.yml", "dist/action/index.js", "dist/src/cli.js"]) {
-      if (!files.has(expected)) failures.push(`npm pack output is missing ${expected}`);
-    }
-    if ([...files].some((file) => file.includes("node_modules/"))) failures.push("npm pack output contains node_modules");
+    failures.push(...validatePackManifest(manifest, packageJson));
   } catch (error) {
     failures.push(`could not parse npm pack manifest: ${error instanceof Error ? error.message : String(error)}`);
   }

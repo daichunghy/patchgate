@@ -21,7 +21,7 @@ and tag metadata on 24 August 2026:
 | Annotated tag object | `c6e5fdcb95862d6db3909e9621fcbd25cbfb0e11` |
 | Action source commit | `34d998bbd59fa09dd9081e24f22abe812f97fbab` |
 | Previous beta release commit | `d8c67a848a95d456707e6c580a43e4e56e6071a0` (`v0.1.0-beta.4`) |
-| Package state | `private: true`, version `0.1.0-dev`; npm is not an install channel |
+| Package state (verified 2027-01-01) | Public npm prerelease `@daichunghy/patchgate@0.1.0-beta.5`; dist-tags `beta` and `latest` |
 | Evidence boundary | public pre-release and shadow-only; no Marketplace listing, stable `v0.1`, external pilot or adoption evidence |
 
 The **Action source commit** is the value to pin. The annotated tag object is
@@ -67,7 +67,7 @@ Before publishing a new beta, the maintainer must record all of the following:
 
 The current repository has public pre-release
 [`v0.1.0-beta.5`](https://github.com/daichunghy/patchgate/releases/tag/v0.1.0-beta.5)
-and a private development package. The two external shadow installations and
+and the corresponding public scoped npm prerelease. The two external shadow installations and
 production gates remain open. Passing local commands is a packaging and
 regression precondition, not permission to publish or evidence of live GitHub
 behavior.
@@ -236,7 +236,7 @@ by this guide. Before considering it, verify the current GitHub requirements:
 GitHub describes the current publication prerequisites in its [Marketplace
 publication documentation](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace).
 The current PatchGate repository is not making that claim: its npm package is
-still private/unpublished and beta.5 is not a Marketplace listing.
+a public prerelease and beta.5 is not a Marketplace listing.
 
 ## Non-claims and unsupported evidence
 
