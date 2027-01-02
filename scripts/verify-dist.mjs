@@ -53,11 +53,30 @@ async function verify() {
     }
     const cleanRoom = fs.mkdtempSync(path.join(tmpdir(), 'patchgate-action-verify-'));
     try {
+      // Match action.yml's entrypoint layout: a root-level index.js does not
+      // trigger the Action's direct-entrypoint guard and can exit zero inertly.
+      const actionDirectory = path.join(cleanRoom, 'dist', 'action');
+      fs.mkdirSync(actionDirectory, { recursive: true });
       for (const file of fs.readdirSync(path.join(distPath, 'action'))) {
-        if (file.endsWith('.js') || file === 'package.json') fs.copyFileSync(path.join(distPath, 'action', file), path.join(cleanRoom, file));
+        if (file.endsWith('.js') || file === 'package.json') fs.copyFileSync(path.join(distPath, 'action', file), path.join(actionDirectory, file));
       }
-      const result = spawnSync(process.execPath, [path.join(cleanRoom, 'index.js')], { cwd: cleanRoom, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' } });
-      const cleanRoomStarted = result.status === 0 || (result.status === 2 && String(result.stderr).includes('GITHUB_EVENT_PATH'));
+      // Never inherit a live event, token, output channel, or Node preload.
+      // Preserve only OS runtime essentials (not the caller's PATH or GitHub context).
+      const osEnv = Object.fromEntries(Object.entries(process.env)
+        .filter(([key]) => ['systemroot', 'windir', 'tmp', 'temp', 'tmpdir'].includes(key.toLowerCase())));
+      const result = spawnSync(process.execPath, [path.join(actionDirectory, 'index.js')], {
+        cwd: cleanRoom,
+        encoding: 'utf8',
+        timeout: 15_000,
+        env: {
+          ...osEnv,
+          GITHUB_ACTIONS: 'true',
+          GITHUB_EVENT_PATH: path.join(cleanRoom, 'missing-event.json'),
+        },
+      });
+      const expectedDiagnostic = 'PatchGate Action: GITHUB_EVENT_PATH is missing or does not exist.';
+      const cleanRoomStarted = result.status === 2 && !result.error
+        && String(result.stderr).split(/\r?\n/).includes(expectedDiagnostic);
       if (!cleanRoomStarted || /ERR_MODULE_NOT_FOUND|Cannot find module/.test(String(result.stderr))) reportError('Action bundle did not pass the clean-room startup smoke test.');
       else reportSuccess('Action bundle starts in a clean room without source schemas or node_modules.');
     } finally {

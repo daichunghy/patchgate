@@ -104,3 +104,12 @@ jobs:
 
       - name: Run the complete repository verification chain
         run: npm run verify
+
+      - name: Verify committed Action bundle matches the rebuild
+        shell: bash
+        run: |
+          changes="$(git status --porcelain=v1 --untracked-files=all -- dist/action)"
+          if [ -n "$changes" ]; then
+            printf '%s\n' '::error::Committed Action bundle is stale. Run npm run bundle:action and commit the resulting dist/action changes.' "$changes"
+            exit 1
+          fi
